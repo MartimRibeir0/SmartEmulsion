@@ -54,6 +54,10 @@ O EmulPro é a evolução do projeto [EmulsãoSmart](https://github.com/rafitamo
 | Relés | 2× módulo relé 5 V, low-level trigger | Interface de potência para bomba e válvula |
 | Fonte | Mean Well RS150-24 (24 V, 6,5 A, 156 W) | Alimentação de válvula, bomba e sensor de nível |
 
+| Eletroválvula BACOENG 3/4" NC | Bomba peristáltica Kamoer |
+|---|---|
+| <img src="docs/img/eletrovalvula.png" alt="Eletroválvula BACOENG" width="250"> | <img src="docs/img/bomba-peristaltica.png" alt="Bomba peristáltica Kamoer" width="300"> |
+
 ### Ligações (conforme `sensores.py`)
 
 | Sinal | Ligação |
@@ -71,6 +75,12 @@ O sinal de 4–20 mA do sensor de nível passa pelo shunt e é convertido em ten
 | Ligações do sensor de nível | Sensor de nível num tanque CNC da AHA |
 |---|---|
 | ![Esquema de ligações Raspberry Pi, ADS1115, fonte 24 V e sensor de nível](docs/img/ligacoes-sensor-nivel.png) | <img src="docs/img/sensor-nivel-aha.jpg" alt="Sensor de nível mergulhado na emulsão" width="300"> |
+
+A eletroválvula e a bomba ligam-se da mesma forma, cada uma com o seu relé: GPIO no `IN`, +24 V no `COM` e o atuador no `NO`.
+
+| Ligações da eletroválvula | Ligações da bomba peristáltica |
+|---|---|
+| ![Esquema de ligações da eletroválvula com relé](docs/img/ligacoes-eletrovalvula.png) | ![Esquema de ligações da bomba peristáltica com relé](docs/img/ligacoes-bomba.png) |
 
 ## Modelos de cálculo
 
