@@ -4,6 +4,10 @@ Sistema embebido em **Raspberry Pi** que monitoriza e corrige automaticamente a 
 
 O EmulPro é a evolução do projeto [EmulsãoSmart](https://github.com/rafitamoreira/EmulsaoSmart) (2024/25). O sistema anterior só lia e registava pH, concentração e nível. O EmulPro acrescenta **automação ativa**: calcula e repõe a água e o óleo em falta para manter o tanque no nível e na concentração pretendidos.
 
+<p align="center">
+  <img src="docs/img/dashboard.png" alt="Dashboard principal do EmulPro" width="700">
+</p>
+
 > Projeto Informático — Licenciatura em Engenharia Informática, ESTG / Politécnico de Leiria, 2025/26.
 > Autores: Martim Ribeiro (2231018) e Fábio Nunes (2231014).
 > Orientação: Prof. Filipe Neves, Prof. Paulo Costa e Prof. João Galvão.
@@ -26,6 +30,14 @@ O EmulPro é a evolução do projeto [EmulsãoSmart](https://github.com/rafitamo
 - **Histórico**: gráficos SVG das últimas 20 leituras (pH, óleo, nível) e resumo dos últimos 7 dias.
 - **Base de dados local SQLite**, sem servidor externo.
 - **Modo de simulação**: sem hardware (ex.: num PC), a app arranca com valores simulados.
+
+### Interface
+
+| Seleção de tanques | Reposição |
+|---|---|
+| ![Seleção de tanques](docs/img/tanques.png) | ![Calculadora de reposição](docs/img/reposicao.png) |
+| **Alertas** | **Configurações** |
+| ![Alertas de concentração e nível](docs/img/alertas.png) | ![Configurações de e-mail e tanque](docs/img/configuracoes.png) |
 
 ## Hardware
 
@@ -55,6 +67,10 @@ O EmulPro é a evolução do projeto [EmulsãoSmart](https://github.com/rafitamo
 | ADS1115 A3 | Turbidez |
 
 O sinal de 4–20 mA do sensor de nível passa pelo shunt e é convertido em tensão que o ADS1115 lê. Uma leitura abaixo de 4,2 mA é tratada como tanque vazio.
+
+| Ligações do sensor de nível | Sensor de nível num tanque CNC da AHA |
+|---|---|
+| ![Esquema de ligações Raspberry Pi, ADS1115, fonte 24 V e sensor de nível](docs/img/ligacoes-sensor-nivel.png) | <img src="docs/img/sensor-nivel-aha.jpg" alt="Sensor de nível mergulhado na emulsão" width="300"> |
 
 ## Modelos de cálculo
 
