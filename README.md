@@ -4,8 +4,6 @@ Sistema embebido em **Raspberry Pi** que monitoriza e corrige automaticamente a 
 
 O EmulPro é a evolução do projeto [EmulsãoSmart](https://github.com/rafitamoreira/EmulsaoSmart) (2024/25). O sistema anterior só lia e registava pH, concentração e nível. O EmulPro acrescenta **automação ativa**: calcula e repõe a água e o óleo em falta para manter o tanque no nível e na concentração pretendidos.
 
-![Aplicação ao abrir no Raspberry Pi](<Aplicação ao Abrir no raspberry Pi.png>)
-
 > Projeto Informático — Licenciatura em Engenharia Informática, ESTG / Politécnico de Leiria, 2025/26.
 > Autores: Martim Ribeiro (2231018) e Fábio Nunes (2231014).
 > Orientação: Prof. Filipe Neves, Prof. Paulo Costa e Prof. João Galvão.
