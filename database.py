@@ -12,19 +12,30 @@ def init_db():
     conn = get_connection()
     cursor = conn.cursor()
     
-    # Tabela para as Leituras dos Sensores
+    # Tabela para Configurações de Tanques
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS tanks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        capacity REAL NOT NULL,
+        height REAL NOT NULL -- Altura em Centímetros (cm)
+    )
+    ''')
+
+    # Tabela para as Leituras dos Sensores (Relacionada com Tanques)
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS sensor_readings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-        tank_name TEXT,
+        tank_id INTEGER,
         ph REAL,
         oil_concentration REAL,
-        level REAL
+        level_percent REAL,
+        FOREIGN KEY (tank_id) REFERENCES tanks(id) ON DELETE CASCADE
     )
     ''')
     
-    # Tabela para Configurações
+    # Tabela para Configurações Gerais
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS settings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,50 +47,77 @@ def init_db():
     
     conn.commit()
     conn.close()
-    print("Base de dados SQLite (Nativa) inicializada com sucesso!")
+    print("Base de dados SQLite inicializada com sucesso!")
 
-def save_reading(tank_name, ph, oil, level):
+def get_tanks():
     conn = get_connection()
     cursor = conn.cursor()
-    # Usar datetime.now() do Python para garantir hora local correta
-    now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    cursor.execute('''
-    INSERT INTO sensor_readings (timestamp, tank_name, ph, oil_concentration, level)
-    VALUES (?, ?, ?, ?, ?)
-    ''', (now, tank_name, ph, oil, level))
+    cursor.execute('SELECT * FROM tanks')
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+def save_tank(name, capacity, height, tank_id=None):
+    conn = get_connection()
+    cursor = conn.cursor()
+    if tank_id:
+        cursor.execute('''
+        UPDATE tanks SET name=?, capacity=?, height=? WHERE id=?
+        ''', (name, capacity, height, tank_id))
+    else:
+        cursor.execute('''
+        INSERT INTO tanks (name, capacity, height) VALUES (?, ?, ?)
+        ''', (name, capacity, height))
     conn.commit()
     conn.close()
 
-def get_history(tank_name, limit=20):
+def delete_tank(tank_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM tanks WHERE id=?', (tank_id,))
+    conn.commit()
+    conn.close()
+
+def save_reading(tank_id, ph, oil, level_percent, conductivity, turbidity):
+    conn = get_connection()
+    cursor = conn.cursor()
+    now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    cursor.execute('''
+    INSERT INTO sensor_readings (timestamp, tank_id, ph, oil_concentration, level_percent, conductivity, turbidity)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ''', (now, tank_id, ph, oil, level_percent, conductivity, turbidity))
+    conn.commit()
+    conn.close()
+
+def get_history(tank_id, limit=20):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
-    SELECT timestamp, ph, oil_concentration, level 
+    SELECT timestamp, ph, oil_concentration, level_percent, conductivity, turbidity 
     FROM sensor_readings 
-    WHERE tank_name = ? 
+    WHERE tank_id = ? 
     ORDER BY timestamp DESC 
     LIMIT ?
-    ''', (tank_name, limit))
+    ''', (tank_id, limit))
     rows = cursor.fetchall()
     conn.close()
-    # Inverter para ordem cronológica (antigo -> novo)
     return [dict(row) for row in reversed(rows)]
 
-def get_weekly_summary(tank_name):
+def get_weekly_summary(tank_id):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
     SELECT 
         DATE(timestamp) as date, 
         MAX(ph) as max_ph, 
-        AVG(level) as avg_level, 
+        AVG(level_percent) as avg_level, 
         MAX(oil_concentration) as max_oil
     FROM sensor_readings 
-    WHERE tank_name = ?
+    WHERE tank_id = ?
     GROUP BY DATE(timestamp)
     ORDER BY date DESC
     LIMIT 7
-    ''', (tank_name,))
+    ''', (tank_id,))
     rows = cursor.fetchall()
     conn.close()
     return [dict(row) for row in rows]
